@@ -1,0 +1,1092 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>FauxIQ Companion</title>
+<style>
+:root {
+  color-scheme: dark;
+  font: 16px/1.5 system-ui, sans-serif;
+  background: #091422;
+  color: #eff5fc;
+  --page: #091422;
+  --panel: #122336;
+  --raised: #192e46;
+  --line: #2c425a;
+  --quiet: #a7bacf;
+  --gold: #f7d75c;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+button, input { font: inherit; color: inherit; }
+button { min-height: 2.75rem; cursor: pointer; }
+button:disabled { cursor: default; opacity: .55; }
+button:focus-visible, input:focus-visible, [tabindex]:focus-visible {
+  outline: 2px solid var(--gold); outline-offset: 2px;
+}
+[hidden] { display: none !important; }
+.wrap { width: min(100% - 2rem, 82rem); margin-inline: auto; }
+.site-header { background: #101e30; border-bottom: 1px solid var(--line); }
+.brand-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 4.15rem; }
+.brand { font-size: 1.375rem; line-height: 1.2; letter-spacing: -.04em; }
+.brand span { color: var(--gold); }
+.connection { display: flex; align-items: center; gap: .5rem; margin: 0; color: var(--quiet); font-size: .875rem; }
+.connection::before { content: ""; width: .5rem; height: .5rem; flex: none; border-radius: 50%; background: var(--quiet); }
+.connection[data-connected="true"]::before { background: #8ed7ac; }
+nav { display: flex; gap: clamp(.5rem, 4vw, 2rem); justify-content: flex-start; }
+.tab {
+  border: 0; border-bottom: 3px solid transparent; background: transparent;
+  color: var(--quiet); padding: .6rem .15rem .75rem; text-align: left;
+}
+.tab[aria-current="page"] { color: var(--gold); border-color: var(--gold); font-weight: 700; }
+main { padding-block: clamp(1.25rem, 3vw, 2.5rem) 5.5rem; }
+h1, h2, h3, p { overflow-wrap: anywhere; }
+h1, h2, h3 { margin: 0; line-height: 1.22; }
+h1 { font-size: clamp(1.75rem, 3vw, 2.6rem); letter-spacing: -.04em; }
+h2 { font-size: 1.25rem; letter-spacing: -.02em; }
+h3 { font-size: 1rem; }
+p { margin: 0; }
+.heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; margin-bottom: 1.15rem; }
+.controls, .choices { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; }
+.button {
+  border: 1px solid var(--line); border-radius: .55rem; background: var(--panel); color: #eff5fc;
+  padding: .55rem .85rem;
+}
+.button:hover:not(:disabled), .choice:hover:not(:disabled) { background: var(--raised); }
+.primary, .primary:hover:not(:disabled) { background: var(--gold); border-color: var(--gold); color: #1a2231; font-weight: 720; }
+.choice {
+  border: 1px solid var(--line); border-radius: 2rem; padding: .4rem .82rem; background: transparent;
+  color: var(--quiet); min-height: 2.45rem;
+}
+.choice[aria-pressed="true"] { background: var(--raised); border-color: #6f8295; color: #fff; }
+.message { padding: 1.1rem 0; color: var(--quiet); }
+#pairing { max-width: 31rem; margin: min(8vh, 4rem) auto; border: 1px solid var(--line); border-radius: 1rem; background: var(--panel); padding: clamp(1rem, 4vw, 2rem); }
+#pairing p { margin-block: .65rem 1.25rem; color: var(--quiet); }
+#pairing strong { color: #eff5fc; }
+form label { display: block; margin-bottom: .4rem; }
+.field { display: flex; gap: .45rem; }
+.field input { min-width: 0; width: 100%; padding: .65rem .8rem; border: 1px solid var(--line); border-radius: .55rem; background: var(--page); }
+#code { font-variant-numeric: tabular-nums; letter-spacing: .25em; }
+#pair-message { min-height: 1.5rem; margin-bottom: 0; }
+.guide-window { margin-bottom: .5rem; color: var(--quiet); font-size: .875rem; }
+.schedule-window {
+  overflow: auto; isolation: isolate; scrollbar-color: #687f95 #122336;
+  border: 1px solid var(--line); border-radius: .7rem;
+  --channel: clamp(8rem, 23vw, 14rem);
+}
+.schedule { width: 100%; min-width: 66rem; }
+.guide-row { display: grid; grid-template-columns: var(--channel) minmax(0, 1fr); }
+.guide-row + .guide-row { border-top: 1px solid #253b52; }
+.guide-row:first-child { background: #192e45; color: var(--quiet); min-height: 2.45rem; }
+.channel {
+  position: sticky; z-index: 1; left: 0; display: grid; grid-template-columns: 2.45rem 1fr; align-items: center;
+  gap: .5rem; border: 0; border-inline-end: 1px solid var(--line); background: #14283d; text-align: left; padding: .45rem .6rem;
+}
+button.channel:hover { background: #1e3751; }
+.channel-label { display: flex; align-items: center; font-size: .85rem; min-width: 0; }
+.channel-art { width: 2.45rem; height: 1.85rem; object-fit: contain; padding: .1rem; background: #647687; border-radius: .24rem; }
+.channel-fallback { display: grid; place-items: center; min-height: 1.85rem; background: #243c56; border-radius: .24rem; font-size: .8rem; color: #dce7f4; }
+.channel-number { color: var(--quiet); font-weight: 650; font-size: .72rem; display: block; }
+.channel-name { display: block; font-size: .86rem; line-height: 1.18; overflow-wrap: anywhere; }
+.strip { position: relative; min-height: 3.85rem; background: #0f1d2c; }
+.axis { position: relative; min-height: 2.45rem; font-size: .8rem; font-variant-numeric: tabular-nums; }
+.axis span { position: absolute; inset-block-start: .62rem; padding-inline-start: .42rem; white-space: nowrap; border-inline-start: 1px solid #536b83; }
+.track-line, .now-line { position: absolute; inset-block: 0; width: 1px; background: #30455a; pointer-events: none; }
+.now-line { z-index: 1; width: 2px; background: var(--gold); opacity: .95; }
+.programme {
+  position: absolute; inset-block: .2rem; display: flex; flex-direction: column; justify-content: center;
+  min-height: 0; text-align: left; gap: .1rem; overflow: hidden; padding: .25rem .4rem;
+  border: 1px solid #314965; border-radius: .3rem; background: #19314a; color: #edf4fc;
+}
+.programme:hover, .programme:focus-visible { background: #27445e; z-index: 2; }
+.programme.is-now { background: #263c50; border-color: #7b774d; }
+.programme strong, .programme small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; width: 100%; }
+.programme strong { font-size: .81rem; }
+.programme small { color: #bbcbdb; font-size: .7rem; }
+.more { margin-top: .75rem; }
+.catalogue-tools { display: grid; gap: .75rem; margin-bottom: 1.3rem; }
+.search-form { max-width: 34rem; }
+.search-form label { font-size: .85rem; color: var(--quiet); }
+.catalogue-page { display: grid; gap: 1.25rem; }
+.catalogue-summary { display: flex; gap: .8rem; align-items: flex-start; }
+.catalogue-summary-copy { display: grid; gap: .28rem; }
+.catalogue-summary p, .shelf .subtitle { color: var(--quiet); }
+.detail-art { width: clamp(4rem, 13vw, 6.5rem); aspect-ratio: 2/3; object-fit: cover; border-radius: .4rem; }
+.crumb { justify-self: start; }
+.card-watch-status { color: #a7e3b8; font-size: .77rem; padding: .35rem .65rem .55rem; }
+.season-card-heading { display: flex; width: 100%; justify-content: space-between; align-items: baseline; gap: .4rem; }
+.season-card-heading .card-title { padding: .55rem 0 .55rem .65rem; }
+.season-card-count { flex: none; padding-inline-end: .65rem; color: var(--quiet); font-size: .8rem; font-variant-numeric: tabular-nums; }
+.shelf { min-width: 0; }
+.shelf h3 { margin-bottom: .5rem; }
+.cards {
+  display: grid; grid-auto-flow: column; grid-auto-columns: clamp(8.5rem, 30vw, 11.5rem);
+  gap: .7rem; overflow: auto; padding: .2rem .17rem .65rem; scrollbar-color: #687f95 #122336; scroll-snap-type: x proximity;
+}
+.sports .cards { grid-auto-columns: clamp(11.5rem, 55vw, 18.5rem); }
+.card-tile { min-width: 0; display: flex; flex-direction: column; gap: .3rem; scroll-snap-align: start; }
+.card-options { align-self: flex-start; font-size: .8rem; padding: .4rem .65rem; }
+.title-card {
+  display: flex; flex-direction: column; flex: 1; min-width: 0; width: 100%; text-align: left;
+  padding: 0; background: var(--panel); border: 1px solid var(--line); border-radius: .55rem; overflow: hidden;
+}
+.title-card:hover { border-color: #9bb3cc; }
+.card-art, .card-placeholder { width: 100%; aspect-ratio: 2/3; display: block; background: #223852; object-fit: cover; }
+.card-placeholder { aspect-ratio: 16/9; }
+.sports .card-art, .sports .card-placeholder { aspect-ratio: 16/9; }
+.card-title { padding: .55rem .65rem 0; font-size: .9rem; line-height: 1.25; }
+.title-card strong, .title-card span { overflow-wrap: anywhere; }
+.title-card .subtitle { font-size: .77rem; padding: .25rem .65rem; }
+.card-action { color: var(--gold); font-size: .75rem; margin-top: auto; padding: .55rem .65rem; }
+.title-card:not(.playable) .card-title:last-child { padding-bottom: .6rem; }
+progress { width: auto; margin: .5rem .65rem 0; height: .28rem; border: 0; border-radius: .4rem; background: #283f58; accent-color: var(--gold); }
+.player {
+  position: fixed; z-index: 3; inset-inline: 0; inset-block-end: 0; border-top: 1px solid #40566d;
+  background: #142338; padding-block: .55rem calc(.55rem + env(safe-area-inset-bottom));
+}
+.player .wrap { display: flex; align-items: center; justify-content: space-between; gap: .6rem; }
+.player-info { display: flex; align-items: center; gap: .55rem; min-width: 0; }
+.player-logo { flex: 0 0 auto; width: 2.65rem; height: 2.2rem; }
+.player-logo img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.player-copy { display: grid; gap: .1rem; min-width: 0; }
+.player-label { color: var(--quiet); font-size: .77rem; }
+.player-title { white-space: nowrap; text-overflow: ellipsis; overflow: hidden; font-size: .9rem; }
+.player .controls { flex-wrap: nowrap; }
+body:has(#remote:not([hidden])) .player .controls { display: none; }
+.remote-layout { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; max-width: 36rem; }
+.remote-group {
+  display: grid; align-content: start; gap: .7rem; min-width: 0; padding: clamp(.55rem, 2vw, 1rem);
+  background: var(--panel); border: 1px solid var(--line); border-radius: .7rem;
+}
+.remote-group h2 { font-size: 1rem; }
+.remote-pad, .remote-transport-buttons { display: grid; gap: .38rem; }
+.remote-pad { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.direction-pad { grid-template-areas: ". up ." "left ok right" ". down ." "back back back"; }
+.direction-pad [data-remote-key="up"] { grid-area: up; }
+.direction-pad [data-remote-key="left"] { grid-area: left; }
+.direction-pad [data-remote-key="ok"] { grid-area: ok; }
+.direction-pad [data-remote-key="right"] { grid-area: right; }
+.direction-pad [data-remote-key="down"] { grid-area: down; }
+.direction-pad [data-remote-key="back"] { grid-area: back; }
+.remote-pad [data-remote-key="0"] { grid-column: 2; }
+.remote-key {
+  min-height: 3rem; min-width: 0; padding-inline: .15rem; touch-action: manipulation; font-weight: 650;
+  background: var(--raised);
+}
+.remote-key:not(.primary):hover:not(:disabled), .remote-key:not(.primary):active { background: #27445e; }
+.remote-key:active { box-shadow: inset 0 0 0 2px var(--gold); }
+.remote-key.primary { background: var(--gold); }
+.direction-pad .remote-key:not([data-remote-key="back"]):not([data-remote-key="ok"]) { font-size: 1.2rem; }
+.number-pad { font-variant-numeric: tabular-nums; }
+.remote-transport { grid-column: 1 / -1; }
+.remote-transport-buttons { grid-template-columns: 1fr minmax(5.5rem, 1.5fr) 1fr 1fr; }
+.remote-hint, .remote-status { color: var(--quiet); font-size: .875rem; }
+.remote-status { min-height: 1.5rem; margin-block: .6rem 0; color: #ffc2bb; }
+.notice {
+  position: fixed; z-index: 4; inset-inline: max(.75rem, calc((100vw - 39rem)/2)); inset-block-end: 1rem;
+  background: #233954; border: 1px solid #7991a9; border-radius: .65rem;
+  padding: .65rem .9rem; box-shadow: 0 .3rem 1rem #0005;
+}
+body:has(.player:not([hidden])) .notice { inset-block-end: calc(4.25rem + env(safe-area-inset-bottom)); }
+dialog {
+  color: #eff5fc; background: #14263b; border: 1px solid #61798f; border-radius: .9rem;
+  margin: auto; width: min(100% - 1.5rem, 32rem); max-height: 85vh; padding: 1.15rem;
+}
+dialog::backdrop { background: #0009; }
+dialog .programme-time, dialog .programme-description { color: var(--quiet); margin-top: .6rem; }
+.dialog-error { color: #ffc2bb; margin-top: .65rem; }
+dialog .controls { margin-top: 1rem; }
+@media (max-width: 39rem) {
+  .wrap { width: calc(100% - 1.25rem); }
+  .connection { font-size: .77rem; }
+  .channel { grid-template-columns: 1.85rem 1fr; gap: .3rem; }
+  .channel-art { width: 1.85rem; height: 1.45rem; }
+  .channel .channel-fallback { min-height: 1.45rem; }
+  .guide-row:first-child .channel { display: block; }
+  .schedule { min-width: 56rem; }
+}
+@media (max-width: 22rem) {
+  nav { flex-wrap: wrap; gap: 0 .65rem; }
+  .remote-layout { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; }
+}
+</style>
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap brand-row">
+    <strong class="brand">Faux<span>IQ</span> Companion</strong>
+    <p class="connection" id="connection" role="status" aria-live="polite">Connecting…</p>
+  </div>
+  <nav class="wrap" id="tabs" aria-label="Browse" hidden>
+    <button class="tab" type="button" data-tab="guide">TV Guide</button>
+    <button class="tab" type="button" data-tab="office">Box Office</button>
+    <button class="tab" type="button" data-tab="sports">Sports</button>
+    <button class="tab" type="button" data-tab="remote">Remote</button>
+  </nav>
+</header>
+<main class="wrap">
+  <section id="pairing" hidden aria-labelledby="pair-title">
+    <h1 id="pair-title">Pair with your TV</h1>
+    <p>Open <strong>Extra → System Setup → Remote Control</strong> in FauxIQ, then choose <strong>Pair a device</strong>.</p>
+    <form id="pair">
+      <label for="code">Six-digit pairing code</label>
+      <div class="field">
+        <input id="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required>
+        <button class="button primary" type="submit">Pair</button>
+      </div>
+      <p id="pair-message" aria-live="polite"></p>
+    </form>
+  </section>
+  <section id="guide" aria-labelledby="guide-title" hidden>
+    <div class="heading">
+      <h1 id="guide-title">TV Guide</h1>
+      <div class="controls" aria-label="Guide time">
+        <button class="button" id="earlier" type="button">Earlier</button>
+        <button class="button" id="now" type="button">Now</button>
+        <button class="button" id="later" type="button">Later</button>
+      </div>
+    </div>
+    <p class="guide-window" id="guide-window"></p>
+    <div id="guide-content" aria-busy="false"></div>
+    <button class="button more" id="more" type="button" hidden>More channels</button>
+  </section>
+  <section id="catalogue" aria-labelledby="catalogue-title" hidden>
+    <div class="heading"><h1 id="catalogue-title">Box Office</h1></div>
+    <div class="catalogue-tools">
+      <div class="choices" id="sections" aria-label="Collections"></div>
+      <form id="search" class="search-form">
+        <label for="query">Search Box Office</label>
+        <div class="field">
+          <input id="query" name="query" type="search" maxlength="160" required>
+          <button class="button" type="submit">Search</button>
+        </div>
+      </form>
+    </div>
+    <div class="catalogue-page" id="catalogue-content" aria-busy="false"></div>
+  </section>
+  <section id="remote" aria-labelledby="remote-title" hidden>
+    <div class="heading"><h1 id="remote-title" tabindex="-1">Remote</h1></div>
+    <div class="remote-layout">
+      <section class="remote-group" aria-labelledby="navigation-title">
+        <h2 id="navigation-title">Navigation</h2>
+        <div class="remote-pad direction-pad">
+          <button class="button remote-key" type="button" data-remote-key="up" aria-label="Up">↑</button>
+          <button class="button remote-key" type="button" data-remote-key="left" aria-label="Left">←</button>
+          <button class="button remote-key primary" type="button" data-remote-key="ok">OK</button>
+          <button class="button remote-key" type="button" data-remote-key="right" aria-label="Right">→</button>
+          <button class="button remote-key" type="button" data-remote-key="down" aria-label="Down">↓</button>
+          <button class="button remote-key" type="button" data-remote-key="back">Back</button>
+        </div>
+      </section>
+      <section class="remote-group" aria-labelledby="channel-keypad-title">
+        <h2 id="channel-keypad-title">Channel number</h2>
+        <div class="remote-pad number-pad">
+          <button class="button remote-key" type="button" data-remote-key="1">1</button>
+          <button class="button remote-key" type="button" data-remote-key="2">2</button>
+          <button class="button remote-key" type="button" data-remote-key="3">3</button>
+          <button class="button remote-key" type="button" data-remote-key="4">4</button>
+          <button class="button remote-key" type="button" data-remote-key="5">5</button>
+          <button class="button remote-key" type="button" data-remote-key="6">6</button>
+          <button class="button remote-key" type="button" data-remote-key="7">7</button>
+          <button class="button remote-key" type="button" data-remote-key="8">8</button>
+          <button class="button remote-key" type="button" data-remote-key="9">9</button>
+          <button class="button remote-key" type="button" data-remote-key="0">0</button>
+          <button class="button remote-key" type="button" data-remote-key="enter">Enter</button>
+        </div>
+      </section>
+      <section class="remote-group remote-transport" aria-labelledby="transport-title">
+        <h2 id="transport-title">Playback</h2>
+        <div class="remote-transport-buttons">
+          <button class="button remote-key" type="button" data-remote-key="rewind" aria-label="Back 30 seconds">−30s</button>
+          <button class="button remote-key" type="button" data-remote-key="play-pause">Play / Pause</button>
+          <button class="button remote-key" type="button" data-remote-key="fast-forward" aria-label="Forward 30 seconds">+30s</button>
+          <button class="button remote-key" type="button" data-remote-key="stop">Stop</button>
+        </div>
+        <p class="remote-hint">30-second skips work with on-demand video.</p>
+      </section>
+    </div>
+    <p class="remote-status" id="remote-status" role="status"></p>
+  </section>
+</main>
+<dialog id="programme-dialog" aria-labelledby="programme-title">
+  <h2 id="programme-title"></h2>
+  <p class="programme-time" id="programme-time"></p>
+  <p class="programme-description" id="programme-description"></p>
+  <p class="dialog-error" id="watch-error" role="alert" hidden></p>
+  <div class="controls">
+    <button class="button primary" id="watch-channel" type="button">Watch channel on TV</button>
+    <button class="button" id="close-programme" type="button">Close</button>
+  </div>
+</dialog>
+<dialog id="resume-dialog" aria-labelledby="resume-dialog-title">
+  <h2 id="resume-dialog-title"></h2>
+  <p class="dialog-error" id="resume-error" role="alert" hidden></p>
+  <div class="controls">
+    <button class="button" id="remove-resume" type="button">Remove from Continue Watching</button>
+    <button class="button" id="close-resume" type="button">Cancel</button>
+  </div>
+</dialog>
+<dialog id="season-dialog" aria-labelledby="season-dialog-title">
+  <h2 id="season-dialog-title"></h2>
+  <p class="dialog-error" id="season-error" role="alert" hidden></p>
+  <div class="controls">
+    <button class="button primary" id="mark-season" type="button">Mark All Episodes as Watched</button>
+    <button class="button" id="close-season" type="button">Cancel</button>
+  </div>
+</dialog>
+<div class="player" id="player" hidden aria-label="TV playback">
+  <div class="wrap">
+    <div class="player-info">
+      <span class="player-logo" id="player-logo" hidden aria-hidden="true"></span>
+      <div class="player-copy">
+        <span class="player-label" id="player-state">On TV</span>
+        <strong class="player-title" id="player-title"></strong>
+      </div>
+    </div>
+    <div class="controls">
+      <button class="button" id="toggle" type="button">Pause</button>
+      <button class="button" id="stop" type="button">Stop</button>
+    </div>
+  </div>
+</div>
+<p class="notice" id="notice" role="status" hidden></p>
+<script>
+'use strict';
+
+const $ = id => document.getElementById(id);
+const CLIP = 6 * 60 * 60 * 1000;
+const HOUR = 60 * 60 * 1000;
+const SECTIONS = {
+  office: [
+    ['continue', 'Continue Watching'], ['library', 'My Library'],
+    ['movies', 'Movies'], ['shows', 'TV Shows']
+  ],
+  sports: [
+    ['sports-replays', 'Replays by Sport'], ['sports-shows', 'Shows by Sport']
+  ]
+};
+const pages = {
+  office: { section: 'movies', query: '', path: [], data: null },
+  sports: { section: 'sports-replays', query: '', path: [], data: null }
+};
+const guide = { at: Date.now(), data: null, next: null, window: null };
+const guideFormatters = new Map();
+let active = 'guide';
+let paired = false;
+let tabRequest = null;
+let alertTimer;
+let statusRequest = 0;
+let sending = false;
+let previousPlayerState = '';
+let lastWatchRevision = null;
+let watchRefreshPending = false;
+const remoteKeys = [];
+const remoteKeyInterval = 85;
+const keyboardRemoteKeys = {
+  ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right',
+  Backspace: 'back', Escape: 'back', Enter: 'enter', MediaPlayPause: 'play-pause', MediaStop: 'stop'
+};
+let remoteSending = false;
+let remoteSentAt = -Infinity;
+let remotePlayerTimer;
+
+function element(tag, className, content) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (content) node.textContent = content;
+  return node;
+}
+function button(label, callback, className = 'button') {
+  const node = element('button', className, label);
+  node.type = 'button';
+  node.addEventListener('click', callback);
+  return node;
+}
+function image(source, className) {
+  if (typeof source !== 'string' || !source) return null;
+  let path;
+  try {
+    const url = new URL(source, location.origin);
+    const logo = /^\/logos\/[a-z0-9_-]+\.png$/i.test(source);
+    if (logo && url.origin === location.origin) path = source;
+    else if (/^https:\/\//i.test(source) && url.protocol === 'https:' && !url.username && !url.password) path = url.href;
+  } catch {}
+  if (!path) return null;
+  const node = element('img', className);
+  node.alt = '';
+  node.loading = 'lazy';
+  node.decoding = 'async';
+  node.referrerPolicy = 'no-referrer';
+  node.src = path;
+  return node;
+}
+function connection(text, connected = false) {
+  $('connection').textContent = text;
+  $('connection').dataset.connected = String(connected);
+}
+function notice(text) {
+  clearTimeout(alertTimer);
+  $('notice').textContent = text;
+  $('notice').hidden = false;
+  alertTimer = setTimeout(() => { $('notice').hidden = true; }, 4600);
+}
+function endPairing() {
+  const wasPaired = paired;
+  paired = false;
+  previousPlayerState = '';
+  lastWatchRevision = null;
+  watchRefreshPending = false;
+  if (tabRequest) tabRequest.abort();
+  for (const id of ['programme-dialog', 'resume-dialog', 'season-dialog']) {
+    if ($(id).open) $(id).close();
+  }
+  $('pairing').hidden = false;
+  $('tabs').hidden = true;
+  $('guide').hidden = true;
+  $('catalogue').hidden = true;
+  $('remote').hidden = true;
+  clearRemote();
+  $('player').hidden = true;
+  connection('Pairing needed');
+  if (wasPaired) {
+    clearTimeout(alertTimer);
+    $('notice').hidden = true;
+    $('guide-content').replaceChildren();
+    $('catalogue-content').replaceChildren();
+    guide.data = null;
+    guide.window = null;
+    guide.next = null;
+    for (const page of Object.values(pages)) {
+      page.path = [];
+      page.data = null;
+      page.query = '';
+    }
+    pages.office.section = 'movies';
+    pages.sports.section = 'sports-replays';
+    active = 'guide';
+    $('query').value = '';
+  }
+}
+function startBrowsing(text) {
+  connection(text, text === 'Connected');
+  if (paired) return;
+  paired = true;
+  $('pairing').hidden = true;
+  $('tabs').hidden = false;
+  selectTab(active);
+  updatePlayer();
+}
+async function status() {
+  const request = ++statusRequest;
+  try {
+    const response = await fetch('/status', { cache: 'no-store' });
+    if (!response.ok) throw new Error('Unavailable');
+    const text = await response.text();
+    if (request !== statusRequest) return;
+    if (text === 'Pairing needed') endPairing();
+    else startBrowsing(text);
+  } catch {
+    if (request === statusRequest) connection('TV unavailable');
+  }
+}
+async function api(path, options) {
+  const response = await fetch(path, { cache: 'no-store', ...options });
+  if (response.status === 401) {
+    endPairing();
+    throw new Error('Pair with the TV again.');
+  }
+  let data;
+  try { data = await response.json(); } catch {}
+  if (!response.ok || !data) throw new Error(data?.error || 'Could not reach FauxIQ on the TV.');
+  return data;
+}
+async function send(action, id, errorOutput) {
+  if (sending || !paired) return false;
+  if (errorOutput) errorOutput.hidden = true;
+  sending = true;
+  try {
+    const result = await api('/api/action', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(id ? { action, id } : { action })
+    });
+    if (result.message) notice(result.message);
+    if (action === 'mark-season-watched') observeWatchRevision(result.watchRevision, false);
+    setTimeout(updatePlayer, 200);
+    return result;
+  } catch (error) {
+    if (paired && errorOutput) {
+      errorOutput.textContent = error.message;
+      errorOutput.hidden = false;
+    } else if (paired) {
+      notice(error.message);
+    }
+    return false;
+  } finally {
+    sending = false;
+  }
+}
+function clearRemote() {
+  remoteKeys.length = 0;
+  clearTimeout(remotePlayerTimer);
+  $('remote-status').textContent = '';
+}
+async function sendRemoteKey(key) {
+  if (!paired || active !== 'remote' || remoteKeys.length >= 8) return;
+  remoteKeys.push(key);
+  if (remoteSending) return;
+  remoteSending = true;
+  $('remote-status').textContent = '';
+  try {
+    while (paired && active === 'remote' && remoteKeys.length) {
+      const wait = remoteKeyInterval - (performance.now() - remoteSentAt);
+      if (wait > 0) await new Promise(resolve => setTimeout(resolve, wait));
+      if (!paired || active !== 'remote' || !remoteKeys.length) break;
+      const id = remoteKeys.shift();
+      remoteSentAt = performance.now();
+      await api('/api/action', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'remote-key', id })
+      });
+    }
+    if (paired && active === 'remote') {
+      clearTimeout(remotePlayerTimer);
+      remotePlayerTimer = setTimeout(updatePlayer, 250);
+    }
+  } catch (error) {
+    remoteKeys.length = 0;
+    if (paired && active === 'remote') $('remote-status').textContent = error.message;
+  } finally {
+    remoteSending = false;
+  }
+}
+function loading(container, text) {
+  container.setAttribute('aria-busy', 'true');
+  container.replaceChildren(element('p', 'message', text));
+}
+function showError(container, error, retry) {
+  const message = element('p', 'message', error.message || 'This page could not be loaded.');
+  message.setAttribute('role', 'alert');
+  container.replaceChildren(message, button('Retry', retry));
+}
+function newRequest() {
+  if (tabRequest) tabRequest.abort();
+  tabRequest = new AbortController();
+  return tabRequest.signal;
+}
+function selectTab(tab) {
+  active = tab;
+  for (const tabButton of $('tabs').querySelectorAll('button')) {
+    const chosen = tabButton.dataset.tab === active;
+    if (chosen) tabButton.setAttribute('aria-current', 'page');
+    else tabButton.removeAttribute('aria-current');
+  }
+  $('guide').hidden = tab !== 'guide';
+  $('catalogue').hidden = tab !== 'office' && tab !== 'sports';
+  $('remote').hidden = tab !== 'remote';
+  if (tab !== 'remote') clearRemote();
+  if (tab === 'remote') {
+    if (tabRequest) tabRequest.abort();
+    $('remote-title').focus({ preventScroll: true });
+    return;
+  }
+  if (tab === 'guide') {
+    if (tabRequest) tabRequest.abort();
+    if (guide.data) renderGuide(guide.data);
+    else loadGuide();
+  } else {
+    $('catalogue-title').textContent = tab === 'sports' ? 'Sports' : 'Box Office';
+    $('catalogue').classList.toggle('sports', tab === 'sports');
+    $('search').hidden = tab !== 'office';
+    renderCollections();
+    if (pages[tab].data) {
+      if (tabRequest) tabRequest.abort();
+      renderCatalogue(pages[tab].data);
+    } else {
+      loadCatalogue();
+    }
+  }
+}
+function guideTime(ms, zone, withDay = false) {
+  const key = zone + '|' + withDay;
+  let formatter = guideFormatters.get(key);
+  if (!formatter) {
+    const options = { hour: 'numeric', minute: '2-digit' };
+    if (withDay) Object.assign(options, { weekday: 'short', day: 'numeric', month: 'short' });
+    try { formatter = new Intl.DateTimeFormat('en-AU', { ...options, timeZone: zone }); }
+    catch { formatter = new Intl.DateTimeFormat('en-AU', options); }
+    guideFormatters.set(key, formatter);
+  }
+  return formatter.format(ms);
+}
+function programmeDetails(channel, programme, zone) {
+  $('programme-title').textContent = programme.title;
+  $('programme-time').textContent = `${channel.name} · ${guideTime(programme.start, zone, true)} to ${guideTime(programme.stop, zone)}`;
+  $('programme-description').textContent = programme.description || '';
+  $('programme-description').hidden = !programme.description;
+  $('watch-error').hidden = true;
+  $('watch-channel').onclick = async () => {
+    if (await send('tune', channel.id, $('watch-error'))) $('programme-dialog').close();
+  };
+  if (!$('programme-dialog').open) $('programme-dialog').showModal();
+}
+function guideRow(channel, data, ticks, now) {
+  const row = element('div', 'guide-row');
+  const control = button('', () => send('tune', channel.id), 'channel');
+  control.setAttribute('aria-label', `Watch ${channel.name} on TV`);
+  const fallback = element('span', 'channel-fallback', channel.name?.trim()[0] || '');
+  fallback.setAttribute('aria-hidden', 'true');
+  const logo = image(channel.logo, 'channel-art');
+  if (logo) {
+    logo.addEventListener('error', () => logo.replaceWith(fallback), { once: true });
+    control.append(logo);
+  } else {
+    control.append(fallback);
+  }
+  const info = element('span');
+  if (channel.number != null && channel.number !== '') info.append(element('span', 'channel-number', String(channel.number)));
+  info.append(element('strong', 'channel-name', channel.name));
+  control.append(info);
+  const strip = element('div', 'strip');
+  const length = data.until - data.from;
+  for (const tick of ticks.slice(1)) {
+    const line = element('span', 'track-line');
+    line.style.left = `${100 * (tick - data.from) / length}%`;
+    strip.append(line);
+  }
+  for (const programme of channel.programmes || []) {
+    const start = Math.max(data.from, programme.start);
+    const stop = Math.min(data.until, programme.stop);
+    if (!(start < stop)) continue;
+    const current = programme.start <= now && now < programme.stop;
+    const programmeButton = button('', () => programmeDetails(channel, programme, data.zone), `programme${current ? ' is-now' : ''}`);
+    programmeButton.style.left = `calc(${100 * (start - data.from) / length}% + 2px)`;
+    programmeButton.style.width = `max(1px, calc(${100 * (stop - start) / length}% - 4px))`;
+    const programmeTime = guideTime(programme.start, data.zone);
+    programmeButton.setAttribute('aria-label', `${programme.title}, ${programmeTime}`);
+    programmeButton.append(element('strong', '', programme.title), element('small', '', programmeTime));
+    strip.append(programmeButton);
+  }
+  if (data.from <= now && now < data.until) {
+    const line = element('span', 'now-line');
+    line.style.left = `${100 * (now - data.from) / length}%`;
+    strip.append(line);
+  }
+  row.append(control, strip);
+  return row;
+}
+function appendChannels(data, channels, container) {
+  const step = data.until - data.from >= 4 * HOUR ? HOUR : HOUR / 2;
+  const ticks = [data.from];
+  for (let tick = Math.ceil((data.from + step / 3) / step) * step; tick < data.until - step / 4; tick += step) ticks.push(tick);
+  if (!container.childElementCount) {
+    const heading = element('div', 'guide-row');
+    const channelHeading = element('div', 'channel');
+    channelHeading.append(element('strong', 'channel-label', 'Channels'));
+    const axis = element('div', 'axis');
+    for (const tick of ticks) {
+      const label = element('span', '', guideTime(tick, data.zone));
+      label.style.left = `${100 * (tick - data.from) / (data.until - data.from)}%`;
+      axis.append(label);
+    }
+    heading.append(channelHeading, axis);
+    container.append(heading);
+  }
+  const rows = document.createDocumentFragment();
+  const now = Date.now();
+  for (const channel of channels) rows.append(guideRow(channel, data, ticks, now));
+  container.append(rows);
+}
+function renderGuide(data) {
+  const content = $('guide-content');
+  content.setAttribute('aria-busy', 'false');
+  $('more').disabled = false;
+  $('guide-window').textContent = `${guideTime(data.from, data.zone, true)} to ${guideTime(data.until, data.zone)}`;
+  $('more').hidden = guide.next == null;
+  if (!data.channels?.length || !(data.from < data.until)) {
+    content.replaceChildren(element('p', 'message', 'No channels are available. Refresh the guide on the TV to try again.'));
+    guide.window = null;
+    return;
+  }
+  const scrolling = element('div', 'schedule-window');
+  scrolling.tabIndex = 0;
+  scrolling.setAttribute('role', 'region');
+  scrolling.setAttribute('aria-label', 'Programme schedule, scroll horizontally for later programmes');
+  guide.window = element('div', 'schedule');
+  scrolling.append(guide.window);
+  appendChannels(data, data.channels, guide.window);
+  content.replaceChildren(scrolling);
+}
+async function loadGuide(append = false) {
+  const signal = newRequest();
+  const content = $('guide-content');
+  if (!append) {
+    $('guide-window').textContent = '';
+    $('more').hidden = true;
+    loading(content, 'Loading TV guide…');
+  }
+  $('more').disabled = true;
+  const offset = append ? guide.next : 0;
+  const at = append ? guide.data.from : guide.at;
+  try {
+    const data = await api('/api/guide?' + new URLSearchParams({ offset, at }), { signal });
+    if (active !== 'guide' || signal.aborted) return;
+    guide.next = data.nextOffset ?? null;
+    if (append && guide.window && data.from === guide.data.from && data.until === guide.data.until) {
+      guide.data.channels.push(...data.channels);
+      appendChannels(data, data.channels, guide.window);
+      $('more').hidden = guide.next == null;
+    } else {
+      guide.data = data;
+      renderGuide(data);
+    }
+  } catch (error) {
+    if (signal.aborted || !paired) return;
+    if (append) notice(error.message);
+    else showError(content, error, () => loadGuide());
+  } finally {
+    if (!signal.aborted) {
+      content.setAttribute('aria-busy', 'false');
+      $('more').disabled = false;
+    }
+  }
+}
+function moveGuide(direction) {
+  const step = guide.data ? guide.data.until - guide.data.from : CLIP;
+  const start = guide.data?.from ?? guide.at;
+  guide.at = direction === 0 ? Date.now() : start + direction * step;
+  guide.data = null;
+  loadGuide();
+}
+function renderCollections() {
+  const mount = $('sections');
+  const page = pages[active];
+  mount.replaceChildren();
+  for (const [section, label] of SECTIONS[active]) {
+    const choice = button(label, () => {
+      if (section === page.section && !page.path.length && page.data) return;
+      page.section = section;
+      page.query = '';
+      page.path = [];
+      page.data = null;
+      if (active === 'office') $('query').value = '';
+      renderCollections();
+      loadCatalogue();
+    }, 'choice');
+    choice.setAttribute('aria-pressed', String(section === page.section));
+    mount.append(choice);
+  }
+}
+function resumeOptions(item, page) {
+  const dialog = $('resume-dialog');
+  $('resume-dialog-title').textContent = item.title;
+  $('resume-error').hidden = true;
+  $('remove-resume').onclick = async () => {
+    if (!await send('remove-resume', item.id, $('resume-error'))) return;
+    dialog.close();
+    page.data = null;
+    for (const entry of page.path) entry.data = null;
+    loadCatalogue();
+  };
+  if (!dialog.open) dialog.showModal();
+}
+function seasonOptions(season, page, onMarked) {
+  const dialog = $('season-dialog');
+  $('season-dialog-title').textContent = season.title;
+  $('season-error').hidden = true;
+  $('mark-season').onclick = async () => {
+    const result = await send('mark-season-watched', season.id, $('season-error'));
+    if (!result) return;
+    dialog.close();
+    if (Number.isInteger(result.count) && result.count > 0) {
+      season.watchedCount = result.count;
+      season.episodeCount = result.count;
+      season.watchState = 'watched';
+      onMarked?.();
+    }
+    const seasonIndex = page.path.findIndex(entry => entry.id === season.id);
+    if (seasonIndex < 0) return;
+    page.path[seasonIndex].data = null;
+    const child = page.path[seasonIndex + 1];
+    if (child) {
+      child.data = null;
+    } else {
+      page.data = null;
+      if (active === 'office') {
+        await loadCatalogue();
+        if (active === 'office' && page.path.at(-1)?.id === season.id) $('season-options')?.focus();
+      }
+    }
+  };
+  if (!dialog.open) dialog.showModal();
+}
+function seasonCardProgress(item, node, count, badge) {
+  const total = Number.isInteger(item.episodeCount) ? item.episodeCount : 0;
+  const watched = Math.max(0, Math.min(total, Number.isInteger(item.watchedCount) ? item.watchedCount : 0));
+  count.hidden = total <= 0;
+  badge.hidden = total <= 0 || watched !== total;
+  count.textContent = watched + '/' + total;
+  node.setAttribute('aria-label', total > 0 ? item.title + ', ' + watched + ' of ' + total + ' episodes watched' : item.title);
+}
+function titleCard(item, page) {
+  const tile = element('article', 'card-tile');
+  const node = button('', () => {
+    if (item.playable) send('play', item.id);
+    else {
+      page.path.push({ id: item.id, title: item.title, kind: item.kind, data: page.data });
+      page.data = null;
+      loadCatalogue();
+    }
+  }, `title-card${item.playable ? ' playable' : ''}`);
+  const watchState = item.kind === 'episode' && { watched: 'Watched', finished: 'Finished' }[item.watchState];
+  const label = item.playable ? `Play ${item.title} on TV` : item.title;
+  node.setAttribute('aria-label', watchState ? `${label}, ${watchState}` : label);
+  const placeholder = element('span', 'card-placeholder');
+  placeholder.setAttribute('aria-hidden', 'true');
+  const art = image(item.image, 'card-art');
+  if (art) {
+    art.addEventListener('error', () => art.replaceWith(placeholder), { once: true });
+    node.append(art);
+  } else if (active === 'sports') {
+    node.append(placeholder);
+  }
+  let updateSeason;
+  if (item.kind === 'season') {
+    const heading = element('div', 'season-card-heading');
+    const count = element('span', 'season-card-count');
+    const badge = element('span', 'card-watch-status', 'Watched');
+    count.setAttribute('aria-hidden', 'true');
+    badge.setAttribute('aria-hidden', 'true');
+    heading.append(element('strong', 'card-title', item.title), count);
+    node.append(heading, badge);
+    updateSeason = () => seasonCardProgress(item, node, count, badge);
+    updateSeason();
+  } else {
+    node.append(element('strong', 'card-title', item.title));
+  }
+  if (item.subtitle) node.append(element('span', 'subtitle', item.subtitle));
+  if (watchState) node.append(element('span', 'card-watch-status', watchState));
+  if (item.duration > 0 && item.position > 0) {
+    const bar = element('progress');
+    bar.max = item.duration;
+    bar.value = Math.min(item.position, item.duration);
+    bar.setAttribute('aria-label', 'Watch progress');
+    node.append(bar);
+  }
+  if (item.playable) node.append(element('span', 'card-action', 'Play on TV'));
+  tile.append(node);
+  const showOptions = item.kind === 'season' ? () => seasonOptions(item, page, updateSeason) :
+    item.position > 0 && item.canRemoveResume !== false ? resumeOptions : null;
+  if (active === 'office' && showOptions) {
+    const options = button('Options', () => showOptions(item, page), 'button card-options');
+    options.setAttribute('aria-label', `Options for ${item.title}`);
+    tile.append(options);
+  }
+  return tile;
+}
+function hasWatchProgress(data) {
+  return data?.shelves?.some(shelf => shelf.items?.some(item => item.kind === 'season' || item.kind === 'episode'));
+}
+function catalogueBack(page) {
+  const previous = page.path.pop();
+  if (!previous) return;
+  if (tabRequest) tabRequest.abort();
+  page.data = previous.data;
+  if (page.data) renderCatalogue(page.data);
+  else loadCatalogue();
+}
+function renderCatalogue(data) {
+  const content = $('catalogue-content');
+  const page = pages[active];
+  content.replaceChildren();
+  content.setAttribute('aria-busy', 'false');
+  if (page.path.length) {
+    const controls = element('div', 'controls');
+    controls.append(button('Back', () => catalogueBack(page), 'button crumb'));
+    const season = page.path.at(-1);
+    if (active === 'office' && season.kind === 'season') {
+      const options = button('Options', () => seasonOptions(season, page));
+      options.id = 'season-options';
+      options.setAttribute('aria-label', `Options for ${season.title}`);
+      controls.append(options);
+    }
+    content.append(controls);
+  }
+  if (data.title || data.description) {
+    const summary = element('div', 'catalogue-summary');
+    const art = image(data.image, 'detail-art');
+    if (art && page.path.length) {
+      art.addEventListener('error', () => art.remove(), { once: true });
+      summary.append(art);
+    }
+    const text = element('div', 'catalogue-summary-copy');
+    if (data.title) text.append(element('h2', '', data.title));
+    if (data.episode && data.episode !== data.title) text.append(element('p', '', data.episode));
+    if (data.description) text.append(element('p', '', data.description));
+    summary.append(text);
+    content.append(summary);
+  }
+  let added = false;
+  for (const shelf of data.shelves || []) {
+    if (!shelf.items?.length) continue;
+    const section = element('section', 'shelf');
+    if (shelf.title && shelf.title !== data.title) section.append(element('h3', '', shelf.title));
+    const list = element('div', 'cards');
+    list.tabIndex = 0;
+    list.setAttribute('role', 'region');
+    list.setAttribute('aria-label', shelf.title || data.title || 'Titles');
+    for (const item of shelf.items) list.append(titleCard(item, page));
+    section.append(list);
+    content.append(section);
+    added = true;
+  }
+  if (data.warning || !added) content.append(element('p', 'message', data.warning || 'There are no titles in this collection.'));
+}
+async function loadCatalogue() {
+  const tab = active;
+  const page = pages[tab];
+  const signal = newRequest();
+  const content = $('catalogue-content');
+  loading(content, 'Loading titles…');
+  if (page.path.length) content.prepend(button('Back', () => catalogueBack(page), 'button crumb'));
+  const fields = new URLSearchParams({ section: page.section });
+  if (page.path.length) fields.set('parent', page.path.at(-1).id);
+  if (page.query) fields.set('q', page.query);
+  try {
+    const data = await api('/api/box-office?' + fields, { signal });
+    if (active !== tab || signal.aborted) return;
+    page.data = data;
+    renderCatalogue(data);
+  } catch (error) {
+    if (signal.aborted || !paired) return;
+    showError(content, error, loadCatalogue);
+    if (page.path.length) content.prepend(button('Back', () => catalogueBack(page), 'button crumb'));
+  } finally {
+    if (!signal.aborted) content.setAttribute('aria-busy', 'false');
+  }
+}
+function refreshWatchProgress() {
+  const page = pages.office;
+  for (const entry of page.path) if (hasWatchProgress(entry.data)) entry.data = null;
+  if (active === 'office' && ($('season-dialog').open || $('resume-dialog').open ||
+      $('catalogue-content').getAttribute('aria-busy') === 'true')) return false;
+  if (hasWatchProgress(page.data)) {
+    if (active === 'office') loadCatalogue();
+    else page.data = null;
+  }
+  return true;
+}
+function observeWatchRevision(revision, refresh) {
+  if (!Number.isSafeInteger(revision) || revision < 0) return false;
+  if (lastWatchRevision === null || revision > lastWatchRevision) {
+    const changed = lastWatchRevision !== null;
+    lastWatchRevision = revision;
+    if (changed && refresh) watchRefreshPending = true;
+  }
+  return true;
+}
+function showPlayerLogo(source) {
+  const box = $('player-logo');
+  const current = source || '';
+  if (box.dataset.source === current) return;
+  box.dataset.source = current;
+  const logo = image(current, '');
+  box.hidden = !logo;
+  box.replaceChildren(...(logo ? [logo] : []));
+  if (logo) logo.addEventListener('error', () => {
+    if (box.contains(logo)) box.hidden = true;
+  }, { once: true });
+}
+async function updatePlayer() {
+  if (!paired || document.hidden) return;
+  try {
+    const player = await api('/api/player');
+    if (!paired) return;
+    $('player').hidden = !player.title;
+    showPlayerLogo(player.logo);
+    const state = String(player.state || '').toLowerCase();
+    const hasRevision = observeWatchRevision(player.watchRevision, true);
+    if (!hasRevision && state === 'ended' && previousPlayerState !== 'ended') watchRefreshPending = true;
+    if (watchRefreshPending && refreshWatchProgress()) watchRefreshPending = false;
+    previousPlayerState = state;
+    const description = {
+      playing: 'Now playing on TV', paused: 'Paused on TV', buffering: 'Buffering on TV',
+      connecting: 'Connecting on TV', ended: 'Finished on TV', error: 'Playback error on TV'
+    };
+    $('player-state').textContent = description[state] || 'On TV';
+    $('player-title').textContent = player.title || '';
+    $('toggle').textContent = state === 'playing' || state === 'buffering' ? 'Pause' : 'Play';
+    $('toggle').disabled = !player.canControl;
+    $('stop').disabled = !player.canControl;
+  } catch {
+    $('player').hidden = true;
+  }
+}
+
+$('pair').addEventListener('submit', async event => {
+  event.preventDefault();
+  const submit = event.currentTarget.querySelector('button[type="submit"]');
+  submit.disabled = true;
+  $('pair-message').textContent = '';
+  try {
+    const response = await fetch('/pair', { method: 'POST', body: $('code').value });
+    if (response.ok) {
+      $('code').value = '';
+      await status();
+      if (!paired) $('pair-message').textContent = 'Could not confirm pairing. Try again.';
+    } else {
+      $('pair-message').textContent = await response.text();
+    }
+  } catch {
+    $('pair-message').textContent = 'Could not reach FauxIQ on the TV.';
+  } finally {
+    submit.disabled = false;
+  }
+});
+$('tabs').addEventListener('click', event => {
+  const tab = event.target.closest('button[data-tab]')?.dataset.tab;
+  if (tab && tab !== active) selectTab(tab);
+});
+$('remote').addEventListener('click', event => {
+  const key = event.target.closest('button[data-remote-key]')?.dataset.remoteKey;
+  if (key) sendRemoteKey(key);
+});
+document.addEventListener('keydown', event => {
+  if (!paired || active !== 'remote' || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey ||
+      !event.target.closest?.('#remote') || event.key === 'Enter' && event.target.closest('button')) return;
+  const key = /^[0-9]$/.test(event.key) ? event.key : keyboardRemoteKeys[event.key];
+  if (typeof key !== 'string') return;
+  event.preventDefault();
+  sendRemoteKey(key);
+});
+$('earlier').addEventListener('click', () => moveGuide(-1));
+$('now').addEventListener('click', () => moveGuide(0));
+$('later').addEventListener('click', () => moveGuide(1));
+$('more').addEventListener('click', () => loadGuide(true));
+$('close-programme').addEventListener('click', () => $('programme-dialog').close());
+$('close-resume').addEventListener('click', () => $('resume-dialog').close());
+$('close-season').addEventListener('click', () => $('season-dialog').close());
+$('search').addEventListener('submit', event => {
+  event.preventDefault();
+  const query = $('query').value.trim();
+  if (!query) return;
+  Object.assign(pages.office, { section: 'search', query, path: [], data: null });
+  renderCollections();
+  loadCatalogue();
+});
+$('toggle').addEventListener('click', () => send('toggle'));
+$('stop').addEventListener('click', () => send('stop'));
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden) { status(); updatePlayer(); }
+});
+status();
+setInterval(status, 8000);
+setInterval(updatePlayer, 5000);
+</script>
+</body>
+</html>

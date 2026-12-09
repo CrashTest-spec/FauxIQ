@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_button_service_name">FauxIQ Home Button</string>
+    <string name="home_button_service_summary">Open FauxIQ when Android shows its Home screen</string>
+    <string name="home_button_service_description">FauxIQ checks when the selected Android Home activity opens and returns to your last main tab.</string>
+</resources>

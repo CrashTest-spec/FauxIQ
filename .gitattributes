@@ -1,0 +1,2 @@
+*.bat -text whitespace=cr-at-eol
+LICENSE.txt whitespace=-blank-at-eof

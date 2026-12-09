@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' http: https:; base-uri 'none'; form-action 'none'">
+  <title>FauxIQ</title>
+  <link rel="stylesheet" href="tv.css">
+  <link rel="stylesheet" href="classic-shell.css">
+  <link rel="stylesheet" href="classic-vod.css">
+  <script defer src="guide-model.js"></script>
+  <script defer src="tv.js"></script>
+  <script defer src="vod.js"></script>
+  <script defer src="classic-shell.js"></script>
+</head>
+<body>
+  <svg width="0" height="0" aria-hidden="true" class="classic-icon-filters">
+    <defs>
+      <filter id="classic-app-focus-outline" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
+        <feComponentTransfer in="SourceAlpha" result="icon-silhouette">
+          <feFuncA type="linear" slope="1.25" intercept="-0.1875"/>
+        </feComponentTransfer>
+        <!-- Two thresholds on a rounded alpha mask give the gold edge an inset separator. -->
+        <feGaussianBlur in="icon-silhouette" stdDeviation="1.55" result="rounded-alpha"/>
+        <feComponentTransfer in="rounded-alpha" result="outer-mask">
+          <feFuncA type="linear" slope="24" intercept="-0.375"/>
+        </feComponentTransfer>
+        <feComponentTransfer in="rounded-alpha" result="inner-mask">
+          <feFuncA type="linear" slope="12" intercept="-2.52"/>
+        </feComponentTransfer>
+        <feFlood flood-color="#e8cf2b" result="focus-color"/>
+        <feComposite in="focus-color" in2="outer-mask" operator="in" result="focus-stroke"/>
+        <feFlood flood-color="#102645" result="separator-color"/>
+        <feComposite in="separator-color" in2="inner-mask" operator="in" result="focus-separator"/>
+        <feMerge>
+          <feMergeNode in="focus-stroke"/>
+          <feMergeNode in="focus-separator"/>
+          <feMergeNode in="SourceGraphic"/>
+        </feMerge>
+      </filter>
+    </defs>
+  </svg>
+  <main id="classic-frame">
+    <canvas id="classic-background" width="1024" height="576" aria-hidden="true"></canvas>
+    <header>
+      <nav aria-label="FauxIQ menu">
+        <button id="all" aria-pressed="true"><canvas width="44" height="46" aria-hidden="true"></canvas><span>TV GUIDE</span></button>
+        <button id="box-office" aria-pressed="false"><canvas width="44" height="46" aria-hidden="true"></canvas><span>BOX OFFICE</span></button>
+        <button id="active" aria-pressed="false"><canvas width="44" height="46" aria-hidden="true"></canvas><span>EXTRA</span></button>
+        <button id="classic-sport" aria-pressed="false"><canvas width="44" height="46" aria-hidden="true"></canvas><span>SPORTS</span></button>
+        <button id="apps" aria-pressed="false"><canvas width="44" height="46" aria-hidden="true"></canvas><span>APPS</span></button>
+      </nav>
+      <time id="clock" hidden></time>
+      <div hidden><button id="movies">Movies</button><button id="shows">TV Shows</button><button id="search">Search</button><button id="refresh">Refresh</button><button id="settings">Settings</button></div>
+    </header>
+    <h1 id="classic-heading" hidden></h1>
+    <section id="classic-menu" aria-label="Menu options"></section>
+    <section id="classic-apps" aria-label="Apps" hidden>
+      <div class="classic-app-toolbar">
+        <div class="classic-app-actions">
+          <button id="classic-app-folder-back" type="button" aria-controls="classic-app-grid" hidden>All Apps</button>
+          <div id="classic-app-sort" role="group" aria-label="Sort apps"></div>
+        </div>
+        <div class="classic-app-actions">
+          <button id="classic-app-history" type="button" hidden>Use TV history</button>
+          <button id="classic-app-toggle" type="button" aria-controls="classic-app-grid" hidden>Hidden Apps</button>
+          <button id="classic-app-new-folder" type="button" hidden>New Folder</button>
+        </div>
+      </div>
+      <p id="classic-app-status" role="status"></p>
+      <button id="classic-app-retry" type="button" hidden>Try Again</button>
+      <div id="classic-app-grid" aria-label="Installed apps"></div>
+    </section>
+    <div id="classic-signature" aria-label="FauxIQ digital">FauxIQ<span>digital</span></div>
+    <div id="mini-preview" aria-hidden="true" hidden></div>
+    <section class="guide" hidden>
+      <div class="timeline"><div id="date"></div><div id="times"></div></div>
+      <div id="channels" role="grid" aria-label="Channel and programme guide"></div>
+      <div id="classic-now" aria-hidden="true" hidden></div>
+    </section>
+    <section class="summary" hidden>
+      <div id="viewport" aria-label="Live video preview" hidden></div>
+      <article>
+        <div class="station"><img id="detail-logo" alt=""><span id="station-name"></span><span id="count" hidden></span></div>
+        <div class="classic-programme-heading"><p id="programme-time"></p><h2 id="title"></h2></div>
+        <p id="description"></p>
+      </article>
+    </section>
+    <p id="message" role="status"></p>
+    <section id="catalogue" hidden aria-label="On demand library">
+      <div class="vod-hero"><img id="vod-image" alt=""><div><p id="vod-breadcrumb"></p><h2 id="vod-title"></h2><p id="vod-description"></p><p id="vod-status" role="status"></p></div></div>
+      <div id="vod-actions" hidden>
+        <button id="vod-episodes" type="button" hidden>View Episodes</button>
+        <button id="vod-play-movie" type="button" hidden>Play Movie</button>
+        <button id="vod-resume" type="button" hidden>Resume</button>
+        <button id="vod-trailer" type="button" hidden>Watch Trailer</button>
+        <button id="vod-library" type="button" hidden>Add to My Library</button>
+      </div>
+      <button id="vod-watch-state" type="button" hidden>Watch Status</button>
+      <div id="vod-shelves"></div>
+    </section>
+    <footer><span id="remote-hint" hidden></span><span id="digits" role="status" aria-live="polite"></span></footer>
+  </main>
+</body>
+</html>

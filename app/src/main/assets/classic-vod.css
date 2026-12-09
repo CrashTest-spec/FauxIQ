@@ -1,0 +1,533 @@
+/* Box Office uses the same 1024 × 576 coordinates as the Mac shell. */
+#catalogue {
+    position: absolute;
+    inset: 0;
+    width: 1024px;
+    height: 576px;
+    padding: 0;
+    overflow: hidden;
+    background: transparent;
+    color: white;
+    font-family: Arial, sans-serif;
+    pointer-events: none;
+}
+
+#catalogue[hidden] {
+    display: none;
+}
+
+#catalogue .vod-hero {
+    position: absolute;
+    inset: 0;
+    display: block;
+    height: auto;
+    padding: 0;
+    pointer-events: none;
+}
+
+#catalogue .vod-hero > div {
+    display: contents;
+}
+
+#catalogue #vod-breadcrumb {
+    position: absolute;
+    left: 74px;
+    top: 143px;
+    width: 880px;
+    margin: 0;
+    color: white;
+    font-size: 22px;
+    font-weight: bold;
+    line-height: 27px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+#catalogue #vod-status {
+    position: absolute;
+    left: 75px;
+    top: 490px;
+    width: 850px;
+    max-height: 40px;
+    margin: 0;
+    color: white;
+    font-size: 18px;
+    line-height: 20px;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+}
+
+#catalogue #vod-title,
+#catalogue #vod-description,
+#catalogue #vod-image {
+    display: none;
+}
+
+#catalogue #vod-shelves {
+    position: absolute;
+    left: 72px;
+    top: 183px;
+    width: 880px;
+    height: 296px;
+    overflow: auto;
+    scrollbar-width: none;
+    pointer-events: auto;
+}
+
+#catalogue #vod-shelves::-webkit-scrollbar,
+#catalogue .vod-track::-webkit-scrollbar {
+    display: none;
+}
+
+#catalogue #vod-shelves section > h2 {
+    margin: 0 0 4px 3px;
+    color: #d2e3f9;
+    font-size: 17px;
+    line-height: 20px;
+}
+
+#catalogue #vod-shelves section + section {
+    margin-top: 10px;
+}
+
+#catalogue:not([data-browse-by-sport="true"]) #vod-shelves section:only-child > h2 {
+    display: none;
+}
+
+#catalogue .vod-track {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    grid-auto-rows: 232px;
+    row-gap: 8px;
+    overflow: visible;
+    padding: 0;
+}
+
+#catalogue .vod-card {
+    position: relative;
+    width: 100%;
+    height: 232px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: white;
+    outline: none;
+    box-shadow: none;
+    text-align: center;
+}
+
+#catalogue .vod-card:not(.vod-more)::before {
+    content: "";
+    position: absolute;
+    box-sizing: border-box;
+    left: 18px;
+    top: 0;
+    width: 140px;
+    height: 201px;
+    background: #0b2868;
+    border: 1px solid #83afd9;
+}
+
+#catalogue .vod-card:not(.vod-more):focus::before {
+    border: 3px solid #e8cf2b;
+}
+
+#catalogue .vod-card > img {
+    position: absolute;
+    left: 21px;
+    top: 3px;
+    width: 134px;
+    height: 195px;
+    aspect-ratio: auto;
+    object-fit: contain;
+    border-radius: 0;
+    background: #0b2868;
+}
+
+#catalogue .vod-card > span {
+    position: absolute;
+    left: 5px;
+    top: 202px;
+    width: calc(100% - 10px);
+    height: 30px;
+    margin: 0;
+    padding: 0 2px;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    background: #194e99;
+    color: white;
+    font-size: 15px;
+    line-height: 15px;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    align-content: center;
+    transition: background-color 100ms ease;
+}
+
+#catalogue .vod-card:focus > span {
+    background: #e8cf2b;
+    color: #122244;
+}
+
+#catalogue .vod-card > progress {
+    position: absolute;
+    left: 22px;
+    top: 194px;
+    width: 132px;
+    height: 4px;
+    margin: 0;
+    accent-color: #e8cf2b;
+}
+
+#catalogue .vod-card > small {
+    position: absolute;
+    right: 22px;
+    top: 175px;
+    margin: 0;
+    padding: 1px 3px;
+    background: #0b2868;
+    color: #f8e87f;
+    font-size: 10px;
+    line-height: 13px;
+}
+
+#catalogue .vod-more {
+    min-height: 0;
+    justify-self: center;
+    align-self: center;
+    width: 100px;
+    height: 54px;
+    border: 1px solid #83afd9;
+    background: #194e99;
+    color: white;
+    font-size: 16px;
+}
+
+#catalogue .vod-more:focus {
+    border-color: #cbe0c2;
+    background: #e8cf2b;
+    color: #122244;
+}
+
+#catalogue[data-presentation="search"] #vod-shelves {
+    top: 294px;
+    height: 248px;
+}
+
+#catalogue[data-presentation="search"] #vod-status {
+    top: 546px;
+}
+
+#catalogue:is([data-presentation="list"], [data-presentation="seasons"], [data-presentation="episodes"], [data-presentation="calendar"]) #vod-shelves {
+    height: 330px;
+}
+
+#catalogue:is([data-presentation="list"], [data-presentation="seasons"], [data-presentation="episodes"], [data-presentation="calendar"]) #vod-status {
+    top: 523px;
+}
+
+#catalogue:is([data-presentation="list"], [data-presentation="seasons"], [data-presentation="episodes"], [data-presentation="calendar"]) .vod-track {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: 36px;
+    gap: 3px;
+}
+
+#catalogue:is([data-presentation="list"], [data-presentation="seasons"], [data-presentation="episodes"], [data-presentation="calendar"]) .vod-card {
+    width: 100%;
+    height: 36px;
+    padding: 0;
+    border: 1px solid #6da6d4;
+    background: #2166b1;
+    text-align: left;
+}
+
+#catalogue:is([data-presentation="list"], [data-presentation="seasons"], [data-presentation="episodes"], [data-presentation="calendar"]) .vod-card:focus {
+    border-color: #cbe0c2;
+    background: #e8cf2b;
+}
+
+#catalogue:is([data-presentation="list"], [data-presentation="seasons"], [data-presentation="episodes"], [data-presentation="calendar"]) .vod-card::before,
+#catalogue:is([data-presentation="list"], [data-presentation="seasons"], [data-presentation="episodes"], [data-presentation="calendar"]) .vod-card > progress,
+#catalogue:is([data-presentation="list"], [data-presentation="seasons"], [data-presentation="episodes"], [data-presentation="calendar"]) .vod-card > small {
+    display: none;
+}
+
+#catalogue:is([data-presentation="list"], [data-presentation="seasons"], [data-presentation="episodes"], [data-presentation="calendar"]) .vod-card > span {
+    position: static;
+    display: block;
+    width: 100%;
+    height: auto;
+    padding: 0 15px;
+    background: transparent;
+    color: #dfecfc;
+    font-size: 18px;
+    line-height: 34px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+#catalogue:is([data-presentation="list"], [data-presentation="seasons"], [data-presentation="episodes"], [data-presentation="calendar"]) .vod-card:focus > span,
+#catalogue:is([data-presentation="list"], [data-presentation="seasons"], [data-presentation="episodes"], [data-presentation="calendar"]) .vod-more:focus {
+    color: #172741;
+}
+
+#catalogue:is([data-presentation="list"], [data-presentation="seasons"], [data-presentation="episodes"], [data-presentation="calendar"]) .vod-more {
+    padding-left: 15px;
+}
+
+#catalogue[data-presentation="calendar"] #vod-shelves section:only-child > h2 {
+    display: block;
+}
+
+#catalogue[data-presentation="calendar"] .vod-card:not(.vod-more) {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+#catalogue[data-presentation="calendar"] .vod-card > .vod-calendar-meta {
+    flex-shrink: 0;
+    width: auto;
+    max-width: 56%;
+    font-size: 15px;
+    text-align: right;
+}
+
+#catalogue[data-presentation="calendar-details"] #vod-description {
+    position: absolute;
+    display: block;
+    left: 75px;
+    top: 185px;
+    width: 860px;
+    max-height: 310px;
+    margin: 0;
+    overflow: hidden;
+    color: #dfecfc;
+    font-size: 22px;
+    line-height: 1.32;
+    white-space: pre-line;
+}
+
+#catalogue[data-presentation="seasons"] .vod-card[data-season-progress] {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+}
+
+#catalogue[data-presentation="seasons"] .vod-card > .vod-season-progress {
+    width: auto;
+    font-size: 16px;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+}
+
+#catalogue[data-presentation="episodes"] #vod-shelves,
+#catalogue[data-presentation="episodes"] #vod-status {
+    width: 510px;
+}
+
+#catalogue[data-presentation="episodes"] #vod-image {
+    position: absolute;
+    left: 610px;
+    top: 183px;
+    width: 340px;
+    height: 191px;
+    border: 1px solid #6da6d4;
+    border-radius: 0;
+    background: #0b2868;
+}
+
+#catalogue[data-presentation="episodes"] #vod-image {
+    display: block;
+    object-fit: contain;
+}
+
+#catalogue[data-presentation="episodes"] #vod-description {
+    position: absolute;
+    left: 610px;
+    top: 387px;
+    width: 340px;
+    margin: 0;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 5;
+    color: white;
+    font-size: 18px;
+    line-height: 20.8px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    overflow: hidden;
+}
+
+#catalogue[data-presentation="episodes"] .vod-card:is([data-watch-state="watched"], [data-watch-state="finished"]) > span {
+    padding-right: 96px;
+}
+
+#catalogue[data-presentation="episodes"] .vod-card > .vod-watch-note:not([hidden]) {
+    display: block;
+    right: 14px;
+    top: 8px;
+    padding: 0;
+    background: transparent;
+    color: #d8ebff;
+    font-size: 13px;
+    line-height: 18px;
+}
+
+#catalogue[data-presentation="episodes"] .vod-card:focus > .vod-watch-note {
+    color: #172741;
+}
+
+#catalogue:is([data-presentation="show"], [data-presentation="movie"]) #vod-shelves {
+    display: none;
+}
+
+#catalogue:is([data-presentation="show"], [data-presentation="movie"]) #vod-image {
+    position: absolute;
+    display: block;
+    left: 73px;
+    top: 183px;
+    width: 198px;
+    height: 297px;
+    object-fit: contain;
+}
+
+#catalogue:is([data-presentation="show"], [data-presentation="movie"]) #vod-description {
+    position: absolute;
+    display: -webkit-box;
+    left: 300px;
+    top: 189px;
+    width: 642px;
+    margin: 0;
+    color: #e0ecfb;
+    font-size: 19px;
+    line-height: 25px;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 5;
+    overflow: hidden;
+    overflow-wrap: anywhere;
+}
+
+#catalogue #vod-actions {
+    position: absolute;
+    display: flex;
+    gap: 8px;
+    left: 300px;
+    top: 335px;
+    max-width: 650px;
+    pointer-events: auto;
+}
+
+#catalogue #vod-actions[hidden],
+#catalogue #vod-actions button[hidden],
+#catalogue #vod-watch-state[hidden] {
+    display: none;
+}
+
+#catalogue #vod-watch-state {
+    position: absolute;
+    left: 300px;
+    top: 390px;
+    pointer-events: auto;
+}
+
+#catalogue[data-presentation="episodes"] #vod-watch-state {
+    left: 610px;
+    top: 499px;
+}
+
+#catalogue #vod-actions button,
+#catalogue #vod-watch-state {
+    min-width: 116px;
+    padding: 8px 10px;
+    border: 1px solid #83afd9;
+    border-radius: 0;
+    background: #194e99;
+    color: white;
+    font: bold 16px/22px Arial, sans-serif;
+    white-space: nowrap;
+}
+
+#catalogue #vod-actions button[aria-disabled="true"] {
+    color: #d2e3f9;
+    background: #14396e;
+}
+
+#catalogue #vod-actions button[aria-disabled="true"]:focus {
+    color: #122244;
+    background: #e8cf2b;
+}
+
+#catalogue #vod-actions button:focus,
+#catalogue #vod-watch-state:focus {
+    outline: none;
+    border-color: #e8cf2b;
+    background: #e8cf2b;
+    color: #122244;
+}
+
+#catalogue[data-sports="true"][data-presentation="gallery"] #vod-shelves {
+    height: 340px;
+}
+
+#catalogue[data-sports="true"][data-presentation="gallery"] #vod-status {
+    top: 531px;
+}
+
+#catalogue[data-sports="true"][data-presentation="gallery"] .vod-track {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-auto-rows: 154px;
+}
+
+#catalogue[data-sports="true"][data-presentation="gallery"] .vod-card {
+    height: 154px;
+}
+
+#catalogue[data-sports="true"][data-presentation="gallery"] .vod-card:not(.vod-more)::before {
+    left: 5px;
+    width: 210px;
+    height: 121px;
+}
+
+#catalogue[data-sports="true"][data-presentation="gallery"] .vod-card > img {
+    left: 8px;
+    width: 204px;
+    height: 115px;
+}
+
+#catalogue[data-sports="true"][data-presentation="gallery"] .vod-card > span {
+    top: 122px;
+    width: 210px;
+}
+
+#catalogue[data-sports="true"][data-presentation="gallery"] .vod-card > progress {
+    left: 8px;
+    top: 114px;
+    width: 204px;
+}
+
+#catalogue[data-sports="true"][data-presentation="gallery"] .vod-card > small {
+    right: 8px;
+    top: 95px;
+}
+
+#catalogue[data-sports="true"][data-presentation="gallery"] .vod-more {
+    height: 54px;
+}
+
+#catalogue[data-sports="true"][data-presentation="show"] #vod-image {
+    width: 340px;
+    height: 191px;
+}
+
+#catalogue[data-sports="true"][data-presentation="show"] #vod-description {
+    left: 444px;
+    width: 500px;
+}
+
+#catalogue[data-sports="true"][data-presentation="show"] #vod-actions {
+    left: 444px;
+}

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline' https://www.youtube.com https://s.ytimg.com; frame-src https://www.youtube.com">
+  <title>Trailer</title>
+  <style>
+    html, body, #player { width: 100%; height: 100%; margin: 0; border: 0; background: #000; }
+    iframe { display: block; border: 0; }
+  </style>
+</head>
+<body>
+  <div id="player"></div>
+  <script>
+    let player;
+    let ready = false;
+    window.fauxiqTrailerState = 0;
+
+    window.onYouTubeIframeAPIReady = () => {
+      player = new YT.Player('player', {
+        width: '100%',
+        height: '100%',
+        videoId: __VIDEO_ID__,
+        playerVars: { controls: 1, fs: 0, playsinline: 1, origin: location.origin },
+        events: {
+          onReady: () => {
+            ready = true;
+            window.fauxiqTrailerState = 1;
+          },
+          onStateChange: ({data}) => {
+            if (!ready) return;
+            switch (data) {
+              case YT.PlayerState.PLAYING: window.fauxiqTrailerState = 2; break;
+              case YT.PlayerState.PAUSED: window.fauxiqTrailerState = 3; break;
+              case YT.PlayerState.ENDED: window.fauxiqTrailerState = 4; break;
+              case YT.PlayerState.BUFFERING: window.fauxiqTrailerState = 5; break;
+            }
+          },
+          onAutoplayBlocked: () => { window.fauxiqTrailerState = 6; },
+          onError: ({data}) => { window.fauxiqTrailerState = -Number(data || 5); }
+        }
+      });
+    };
+
+    window.fauxiqTrailerControl = (action) => {
+      if (!ready || window.fauxiqTrailerState < 0) return;
+      const state = player.getPlayerState();
+      const playing = state === YT.PlayerState.PLAYING || state === YT.PlayerState.BUFFERING;
+      if (action === 'pause' || (action === 'toggle' && playing)) player.pauseVideo();
+      else if (!document.hidden) player.playVideo();
+    };
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) window.fauxiqTrailerControl('pause');
+    });
+  </script>
+  <script src="https://www.youtube.com/iframe_api" async></script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+FauxIQ uses the AndroidX Media3 1.9.4 FFmpeg audio renderer and JNI adapter.
+Copyright The Android Open Source Project. Licensed under Apache 2.0.
+https://github.com/androidx/media/tree/1.9.4/libraries/decoder_ffmpeg
+
+This software uses code from FFmpeg 8.1.2 under LGPL 2.1 or later.
+Corresponding FFmpeg source: https://ffmpeg.org/releases/ffmpeg-8.1.2.tar.xz
+The FauxIQ source includes the decoder build script and JNI adapter in
+third-party/media3-ffmpeg so that the decoder can be rebuilt and relinked.

@@ -1,0 +1,41 @@
+name: Android checks
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Install Android SDK packages
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - name: Test TV navigation
+        run: node test-tv-ui.cjs
+      - name: Test the updater
+        run: |
+          test_dir=$(mktemp -d)
+          curl --fail --silent --show-error --max-time 30 \
+            https://repo.maven.apache.org/maven2/org/json/json/20250517/json-20250517.jar \
+            -o "$test_dir/json.jar"
+          printf '%s  %s\n' 3ea61b2a06e31edf1c91134fe9106b0ebb16628be169f3db75bc7a2b06b45796 "$test_dir/json.jar" | sha256sum -c
+          javac -encoding UTF-8 -cp "$test_dir/json.jar" -d "$test_dir" \
+            app/src/main/java/au/local/foxtellive/GithubUpdates.java \
+            app/src/main/java/au/local/foxtellive/UpdateArchive.java \
+            tests/GithubUpdatesTest.java tests/UpdateArchiveTest.java
+          java -cp "$test_dir:$test_dir/json.jar" au.local.foxtellive.GithubUpdatesTest
+          java -cp "$test_dir:$test_dir/json.jar" au.local.foxtellive.UpdateArchiveTest
+      - name: Build Android
+        run: ./gradlew --no-daemon --console=plain :app:assembleDebug

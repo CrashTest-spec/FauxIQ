@@ -1,0 +1,62 @@
+plugins { id 'com.android.application' }
+
+def updateRepository = providers.gradleProperty('FAUXIQ_UPDATE_REPOSITORY')
+    .orElse(providers.environmentVariable('FAUXIQ_UPDATE_REPOSITORY')).getOrElse('').trim()
+if (updateRepository && (!(updateRepository ==~ /[A-Za-z0-9][A-Za-z0-9-]{0,38}\/[A-Za-z0-9._-]{1,100}/)
+        || updateRepository.endsWith('/.') || updateRepository.endsWith('/..'))) {
+    throw new GradleException('FAUXIQ_UPDATE_REPOSITORY must be a GitHub owner/repository.')
+}
+
+def signing = ['FAUXIQ_KEYSTORE', 'FAUXIQ_KEYSTORE_PASSWORD', 'FAUXIQ_KEY_ALIAS', 'FAUXIQ_KEY_PASSWORD']
+    .collectEntries { name -> [name, providers.environmentVariable(name).orNull] }
+def releaseSigning = signing.values().any { it != null }
+if (releaseSigning && signing.values().any { !it }) {
+    throw new GradleException('Set all four FauxIQ release signing environment variables.')
+}
+
+android {
+    namespace 'au.local.foxtellive'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'au.local.foxtellive'
+        minSdk 26
+        targetSdk 35
+        versionCode 46
+        versionName '2.3.20'
+        buildConfigField 'String', 'UPDATE_REPOSITORY', "\"$updateRepository\""
+        testInstrumentationRunner 'au.local.foxtellive.AccountUpgradeSmoke'
+    }
+    buildFeatures { buildConfig true }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    sourceSets.main.java.srcDir '../third-party/media3-ffmpeg/java'
+    if (releaseSigning) {
+        signingConfigs {
+            release {
+                storeFile file(signing.FAUXIQ_KEYSTORE)
+                storePassword signing.FAUXIQ_KEYSTORE_PASSWORD
+                keyAlias signing.FAUXIQ_KEY_ALIAS
+                keyPassword signing.FAUXIQ_KEY_PASSWORD
+            }
+        }
+    }
+    buildTypes {
+        release {
+            minifyEnabled false
+            if (releaseSigning) signingConfig signingConfigs.release
+        }
+        upgradeSmoke {
+            initWith debug
+            applicationIdSuffix '.upgradesmoke'
+        }
+    }
+    testBuildType 'upgradeSmoke'
+}
+dependencies {
+    implementation 'androidx.core:core:1.13.1'
+    compileOnly 'androidx.annotation:annotation-jvm:1.6.0'
+    compileOnly 'org.checkerframework:checker-qual:3.33.0'
+    implementation 'androidx.media3:media3-exoplayer:1.9.4'
+    implementation 'androidx.media3:media3-exoplayer-dash:1.9.4'
+    implementation 'androidx.media3:media3-exoplayer-hls:1.9.4'
+    implementation 'androidx.media3:media3-ui:1.9.4'
+}
