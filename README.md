@@ -1,4 +1,4 @@
-# FauxIQ for Android — 2.3.20
+# FauxIQ for Android — 2.3.21
 
 An unofficial personal TV player combining Binge/Kayo live TV, Stremio movies and shows, and regional Freeview.
 The default standalone mode runs the guide, authentication and playback on the
@@ -6,7 +6,7 @@ TV. No Mac, Windows gateway or Docker is needed. This is not a Foxtel/Hubbl prod
 
 ## Install and sign in
 
-Install `FauxIQ-2.3.20.apk` over the existing FauxIQ or Fauxtel build to preserve data. The APK uses the same package ID and signing certificate.
+Install `FauxIQ-2.3.21.apk` over the existing FauxIQ or Fauxtel build to preserve data. The APK uses the same package ID and signing certificate.
 Install future updates over the existing app on the same TV or emulator profile.
 This retains Hubbl (Binge and Kayo), Box Office (Stremio) and local viewing progress.
 If a provider can no longer renew a saved session, sign in again.
@@ -206,12 +206,14 @@ account access. In-place releases keep the existing APK signing certificate.
 
 ### App Updates
 
-Open Extra → System Setup → App Updates to check the latest stable GitHub
-release. If no repository was set when the app was built, set its owner and
-repository in this screen first. FauxIQ verifies the download, app ID, version
-and signing certificate before handing it to Android’s installer. Android may
-ask you to allow FauxIQ to install updates. Confirm the update on the TV to
-keep your accounts and settings in place.
+Open **Extra → System Setup → App Updates** to check for new releases from
+the official FauxIQ repository. **Open GitHub Repository** opens the project
+in a browser or shows the address on TVs without one. **Change Repository**
+lets you choose a different update source.
+
+FauxIQ verifies the download, app ID, version and signing certificate before
+handing it to Android’s installer. Confirm the update on the TV to keep your
+accounts and settings. [FauxIQ on GitHub](https://github.com/CrashTest-spec/FauxIQ)
 
 See [GitHub release preparation](GITHUB-RELEASE.md) for a clean build and release assets.
 
@@ -226,9 +228,9 @@ APK for the first argument. The command verifies both signatures, the package ID
 and the version code. It produces the APK, desktop ZIP and updater manifest.
 
 ```sh
-python3 prepare-update.py /path/to/FauxIQ-2.3.19.apk \
+python3 prepare-update.py /path/to/FauxIQ-2.3.20.apk \
   app/build/outputs/apk/release/app-release.apk \
-  --build-tools "$ANDROID_HOME/build-tools/35.0.0" --output-dir dist/2.3.20
+  --build-tools "$ANDROID_HOME/build-tools/35.0.0" --output-dir dist/2.3.21
 ```
 
 Use the Android installer's Update action or `adb -s SERIAL install -r APK` to

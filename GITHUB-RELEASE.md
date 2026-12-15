@@ -6,11 +6,11 @@ and compiles the app. Build signed release assets locally.
 
 ## Set up the release repository
 
-Push this checkout to a GitHub repository you manage. The in-app updater uses
-the public GitHub Releases API. Build with your exact public repository name
-in `FAUXIQ_UPDATE_REPOSITORY` to configure it for new installs. People using a
-build with no default can enter the repository under **Extra → System Setup →
-App Updates**.
+Push this checkout to a GitHub repository you manage. The app uses
+`CrashTest-spec/FauxIQ` by default and follows stable releases from the public
+GitHub Releases API. For a build that follows a different public repository,
+set `FAUXIQ_UPDATE_REPOSITORY=OWNER/REPO` at build time. Users can also choose an
+update source under **Extra → System Setup → App Updates → Change Repository**.
 
 Keep your app signing key and all signing credentials in your local build
 environment. For an in-place upgrade, the release signer must match the
@@ -43,11 +43,11 @@ signed APK. The example version refers to this release.
 
 ```sh
 node test-tv-ui.cjs
-./gradlew :app:assembleRelease -PFAUXIQ_UPDATE_REPOSITORY=OWNER/REPO
-python3 prepare-update.py /path/to/FauxIQ-2.3.19.apk \
+./gradlew :app:assembleRelease
+python3 prepare-update.py /path/to/FauxIQ-2.3.20.apk \
   app/build/outputs/apk/release/app-release.apk \
   --build-tools "$ANDROID_HOME/build-tools/35.0.0" \
-  --output-dir dist/v2.3.20
+  --output-dir dist/v2.3.21
 ```
 
 The packaging step checks Android application ID, signing certificate and
@@ -55,13 +55,13 @@ version code. It writes the following files to a new directory.
 
 | Asset | Purpose |
 | --- | --- |
-| `FauxIQ-2.3.20.apk` | Android TV installation and in-app update |
-| `FauxIQ-Desktop-2.3.20.zip` | Same APK plus Mac and Windows launchers |
+| `FauxIQ-2.3.21.apk` | Android TV installation and in-app update |
+| `FauxIQ-Desktop-2.3.21.zip` | Same APK plus Mac and Windows launchers |
 | `fauxiq-update.json` | Version, byte count and SHA-256 for the in-app updater |
 
 ## Publish
 
-1. Create a GitHub Release for the matching tag, for example `v2.3.20`.
+1. Create a GitHub Release for the matching tag, for example `v2.3.21`.
 2. Attach the APK, desktop ZIP and generated `fauxiq-update.json` assets from
    that directory. Keep their filenames as generated.
 3. Include the corresponding third-party source for the published native

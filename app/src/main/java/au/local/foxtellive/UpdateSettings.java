@@ -51,29 +51,32 @@ final class UpdateSettings {
     void show() {
         if (closed || (dialog != null && dialog.isShowing())) return;
         String repository = repository();
-        AlertDialog.Builder menu = new AlertDialog.Builder(host)
+        boolean downloaded = hasDownload();
+        String link = "Open GitHub Repository";
+        String[] choices = downloaded
+            ? new String[]{"Check for Updates", "Install Download", link, "Change Repository"}
+            : new String[]{"Check for Updates", link, "Change Repository"};
+        display(new AlertDialog.Builder(host)
             .setTitle("App Updates · " + BuildConfig.VERSION_NAME)
-            .setNegativeButton("Close", null);
-        if (repository.isEmpty()) {
-            menu.setMessage("Choose the public FauxIQ repository on GitHub.")
-                .setPositiveButton("Set Repository", (d, w) -> configureRepository());
-        } else {
-            String source = "GitHub Repository · " + repository;
-            boolean downloaded = hasDownload();
-            String[] choices = downloaded
-                ? new String[]{"Check for Updates", "Install Download", source}
-                : new String[]{"Check for Updates", source};
-            menu.setItems(choices, (d, index) -> {
+            .setNegativeButton("Close", null)
+            .setItems(choices, (d, index) -> {
                 if (index == 0) check(repository);
                 else if (downloaded && index == 1) offerInstall();
+                else if (index == choices.length - 2) openRepository(repository);
                 else configureRepository();
-            });
-        }
-        display(menu.create());
+            }).create());
     }
 
     private String repository() {
-        return GithubUpdates.normalizeRepository(preferences.getString(REPOSITORY_KEY, BuildConfig.UPDATE_REPOSITORY));
+        String saved = GithubUpdates.normalizeRepository(preferences.getString(REPOSITORY_KEY, ""));
+        return saved.isEmpty() ? GithubUpdates.normalizeRepository(BuildConfig.UPDATE_REPOSITORY) : saved;
+    }
+
+    private void openRepository(String repository) {
+        String address = "https://github.com/" + repository;
+        Intent browser = new Intent(Intent.ACTION_VIEW, Uri.parse(address)).addCategory(Intent.CATEGORY_BROWSABLE);
+        if (!LauncherActions.open(host, browser))
+            showResult("Open this address on another device.\n\n" + address);
     }
 
     private void configureRepository() {

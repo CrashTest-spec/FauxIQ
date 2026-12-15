@@ -2,8 +2,10 @@ plugins { id 'com.android.application' }
 
 def updateRepository = providers.gradleProperty('FAUXIQ_UPDATE_REPOSITORY')
     .orElse(providers.environmentVariable('FAUXIQ_UPDATE_REPOSITORY')).getOrElse('').trim()
-if (updateRepository && (!(updateRepository ==~ /[A-Za-z0-9][A-Za-z0-9-]{0,38}\/[A-Za-z0-9._-]{1,100}/)
-        || updateRepository.endsWith('/.') || updateRepository.endsWith('/..'))) {
+if (!updateRepository) updateRepository = 'CrashTest-spec/FauxIQ'
+def repoName = updateRepository.substring(updateRepository.indexOf('/') + 1).replaceFirst(/(?i)\.git$/, '')
+if (!(updateRepository ==~ /[A-Za-z0-9][A-Za-z0-9-]{0,38}\/[A-Za-z0-9._-]{1,100}/)
+        || !repoName || repoName == '.' || repoName == '..') {
     throw new GradleException('FAUXIQ_UPDATE_REPOSITORY must be a GitHub owner/repository.')
 }
 
@@ -21,8 +23,8 @@ android {
         applicationId 'au.local.foxtellive'
         minSdk 26
         targetSdk 35
-        versionCode 46
-        versionName '2.3.20'
+        versionCode 47
+        versionName '2.3.21'
         buildConfigField 'String', 'UPDATE_REPOSITORY', "\"$updateRepository\""
         testInstrumentationRunner 'au.local.foxtellive.AccountUpgradeSmoke'
     }
