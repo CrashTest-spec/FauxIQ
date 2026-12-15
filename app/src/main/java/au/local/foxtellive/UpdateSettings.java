@@ -75,8 +75,17 @@ final class UpdateSettings {
     private void openRepository(String repository) {
         String address = "https://github.com/" + repository;
         Intent browser = new Intent(Intent.ACTION_VIEW, Uri.parse(address)).addCategory(Intent.CATEGORY_BROWSABLE);
-        if (!LauncherActions.open(host, browser))
-            showResult("Open this address on another device.\n\n" + address);
+        AlertDialog website = new AlertDialog.Builder(host)
+            .setTitle("GitHub Repository")
+            .setMessage(address)
+            .setPositiveButton("Open in Browser", null)
+            .setNegativeButton("Back", (d, w) -> returnToMenu())
+            .create();
+        display(website);
+        website.getButton(AlertDialog.BUTTON_POSITIVE).setOnClickListener(view -> {
+            if (!LauncherActions.open(host, browser))
+                website.setMessage("Open this address on another device.\n\n" + address);
+        });
     }
 
     private void configureRepository() {

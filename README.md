@@ -207,8 +207,8 @@ account access. In-place releases keep the existing APK signing certificate.
 ### App Updates
 
 Open **Extra → System Setup → App Updates** to check for new releases from
-the official FauxIQ repository. **Open GitHub Repository** opens the project
-in a browser or shows the address on TVs without one. **Change Repository**
+the official FauxIQ repository. **Open GitHub Repository** shows the project
+address and offers to open it in a browser. **Change Repository**
 lets you choose a different update source.
 
 FauxIQ verifies the download, app ID, version and signing certificate before
