@@ -26,6 +26,7 @@ final class Numbers {
   channels.put("investigation discovery", 136);
   channels.put("animal planet", 141);
   channels.put("discovery turbo", 143);
+  channels.put("boxsets", 150);
   channels.put("fashion tv", 151);
   channels.put("tvsn shopping", 176);
   channels.put("good.", 182);
@@ -80,8 +81,9 @@ final class Numbers {
  static String channelKey(String name){
   String key=name.toLowerCase(Locale.ROOT).trim();
   if(key.matches("fox\\s*cricket\\s*\\+\\s*(?:uhd|hd)?"))return "fox sports 505";
-  String sports=key.replaceAll("[^a-z0-9]", "").replaceFirst("(uhd|hd)$", "");
-  return switch(sports){
+  String compact=key.replaceAll("[^a-z0-9]", "").replaceFirst("(uhd|hd)$", "");
+  return switch(compact){
+   case "boxset", "boxsets" -> "boxsets";
    case "foxsportsnews" -> "fox sports news";
    case "foxcricket", "foxsports501" -> "fox cricket";
    case "foxleague", "foxsports502" -> "fox league";

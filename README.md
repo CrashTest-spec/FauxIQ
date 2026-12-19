@@ -1,4 +1,4 @@
-# FauxIQ for Android — 2.3.21
+# FauxIQ for Android — 2.3.22
 
 An unofficial personal TV player combining Binge/Kayo live TV, Stremio movies and shows, and regional Freeview.
 The default standalone mode runs the guide, authentication and playback on the
@@ -6,7 +6,7 @@ TV. No Mac, Windows gateway or Docker is needed. This is not a Foxtel/Hubbl prod
 
 ## Install and sign in
 
-Install `FauxIQ-2.3.21.apk` over the existing FauxIQ or Fauxtel build to preserve data. The APK uses the same package ID and signing certificate.
+Install `FauxIQ-2.3.22.apk` over the existing FauxIQ or Fauxtel build to preserve data. The APK uses the same package ID and signing certificate.
 Install future updates over the existing app on the same TV or emulator profile.
 This retains Hubbl (Binge and Kayo), Box Office (Stremio) and local viewing progress.
 If a provider can no longer renew a saved session, sign in again.
@@ -228,9 +228,9 @@ APK for the first argument. The command verifies both signatures, the package ID
 and the version code. It produces the APK, desktop ZIP and updater manifest.
 
 ```sh
-python3 prepare-update.py /path/to/FauxIQ-2.3.20.apk \
+python3 prepare-update.py /path/to/FauxIQ-2.3.21.apk \
   app/build/outputs/apk/release/app-release.apk \
-  --build-tools "$ANDROID_HOME/build-tools/35.0.0" --output-dir dist/2.3.21
+  --build-tools "$ANDROID_HOME/build-tools/35.0.0" --output-dir dist/2.3.22
 ```
 
 Use the Android installer's Update action or `adb -s SERIAL install -r APK` to

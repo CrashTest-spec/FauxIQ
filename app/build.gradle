@@ -23,8 +23,8 @@ android {
         applicationId 'au.local.foxtellive'
         minSdk 26
         targetSdk 35
-        versionCode 47
-        versionName '2.3.21'
+        versionCode 48
+        versionName '2.3.22'
         buildConfigField 'String', 'UPDATE_REPOSITORY', "\"$updateRepository\""
         testInstrumentationRunner 'au.local.foxtellive.AccountUpgradeSmoke'
     }
