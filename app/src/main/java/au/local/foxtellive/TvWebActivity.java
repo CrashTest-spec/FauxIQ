@@ -175,6 +175,7 @@ public class TvWebActivity extends Activity {
             .setMediaSourceFactory(new DefaultMediaSourceFactory(new DefaultHttpDataSource.Factory().setConnectTimeoutMs(15000).setReadTimeoutMs(30000)))
             .build();
         video=new PlayerView(this);video.setPlayer(player);video.setUseController(false);
+        video.setBackgroundColor(Color.BLACK);
         playbackSettings=new PlaybackSettings(this,preferences,player,video,()->vodPlayback!=null,this::refreshCaptionIcons,audio);
         parental=new ParentalControls(this);
         installedApps=new InstalledApps(getApplicationContext());

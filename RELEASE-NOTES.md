@@ -1,4 +1,7 @@
-# FauxIQ 2.3.22
+# FauxIQ 2.3.23
 
-Box Sets now appears on channel **150** in the live guide. Enter **150**
-on the remote to tune it when Box Sets is available in your BINGE lineup.
+Unused space around the video is now black in fullscreen and in the Live TV
+mini player.
+
+Install the signed APK over your existing FauxIQ app to keep accounts and
+settings.

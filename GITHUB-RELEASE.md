@@ -44,10 +44,10 @@ signed APK. The example version refers to this release.
 ```sh
 node test-tv-ui.cjs
 ./gradlew :app:assembleRelease
-python3 prepare-update.py /path/to/FauxIQ-2.3.21.apk \
+python3 prepare-update.py /path/to/FauxIQ-2.3.22.apk \
   app/build/outputs/apk/release/app-release.apk \
   --build-tools "$ANDROID_HOME/build-tools/35.0.0" \
-  --output-dir dist/v2.3.22
+  --output-dir dist/v2.3.23
 ```
 
 The packaging step checks Android application ID, signing certificate and
@@ -55,13 +55,13 @@ version code. It writes the following files to a new directory.
 
 | Asset | Purpose |
 | --- | --- |
-| `FauxIQ-2.3.22.apk` | Android TV installation and in-app update |
-| `FauxIQ-Desktop-2.3.22.zip` | Same APK plus Mac and Windows launchers |
+| `FauxIQ-2.3.23.apk` | Android TV installation and in-app update |
+| `FauxIQ-Desktop-2.3.23.zip` | Same APK plus Mac and Windows launchers |
 | `fauxiq-update.json` | Version, byte count and SHA-256 for the in-app updater |
 
 ## Publish
 
-1. Create a GitHub Release for the matching tag, for example `v2.3.22`.
+1. Create a GitHub Release for the matching tag, for example `v2.3.23`.
 2. Attach the APK, desktop ZIP and generated `fauxiq-update.json` assets from
    that directory. Keep their filenames as generated.
 3. Include the corresponding third-party source for the published native
